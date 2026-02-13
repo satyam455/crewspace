@@ -13,7 +13,11 @@ exports.isAuthenticatedUser = asyncErrorHandler(async (req, res, next) => {
 
     const decodedData = jwt.verify(token, process.env.JWT_SECRET);
     req.user = await User.findById(decodedData.id);
-    
+
+    if (!req.user || req.user.tokenVersion !== decodedData.tokenVersion) {
+        return next(new ErrorHandler("Token is invalid or expired", 401));
+    }
+
     next();
 });
 
